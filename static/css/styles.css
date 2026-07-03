@@ -1,0 +1,22 @@
+/* ConnectHub styles — Bootstrap 5 handles the base, this adds brand touches. */
+
+/* Avatars */
+.avatar {
+  width: 40px; height: 40px; border-radius: 50%;
+  object-fit: cover; display: inline-flex;
+  align-items: center; justify-content: center;
+}
+.avatar-sm { width: 30px; height: 30px; }
+.avatar-lg { width: 88px; height: 88px; }
+.avatar-placeholder {
+  background: var(--bs-secondary-bg);
+  color: var(--bs-secondary-color);
+}
+
+/* Post cards */
+.card { border-radius: .75rem; }
+.like-btn, .like-btn:hover { color: var(--bs-body-color); }
+.like-btn .bi-heart-fill { color: var(--bs-danger); }
+
+/* Focus visibility */
+:focus-visible { outline: 3px solid rgba(13, 110, 253, .5); outline-offset: 2px; }

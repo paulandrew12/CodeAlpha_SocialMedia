@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}Feed · ConnectHub{% endblock %}
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-8">
+    {% if user.is_authenticated %}
+    <div class="card shadow-sm mb-4">
+      <div class="card-body">
+        <form method="post" action="{% url 'posts:create' %}" enctype="multipart/form-data">
+          {% csrf_token %}
+          {{ form.body }}
+          <div class="d-flex align-items-center gap-2 mt-2">
+            {{ form.image }}
+            <button type="submit" class="btn btn-primary flex-shrink-0"><i class="bi bi-send"></i> Post</button>
+          </div>
+        </form>
+      </div>
+    </div>
+    {% else %}
+    <div class="card shadow-sm mb-4 text-center">
+      <div class="card-body py-4">
+        <h1 class="h4">Welcome to ConnectHub 👋</h1>
+        <p class="text-body-secondary mb-3">Share posts, follow people and join the conversation.</p>
+        <a href="{% url 'accounts:register' %}" class="btn btn-primary">Create an account</a>
+        <a href="{% url 'accounts:login' %}" class="btn btn-outline-secondary">Log in</a>
+      </div>
+    </div>
+    {% endif %}
+
+    {% if user.is_authenticated and not personalised %}
+    <p class="text-body-secondary small"><i class="bi bi-info-circle"></i> Your feed is empty — showing all recent posts. Follow people to personalise it.</p>
+    {% endif %}
+
+    {% for post in posts %}
+      {% include "posts/_post_card.html" %}
+    {% empty %}
+      <div class="text-center text-body-secondary py-5 border rounded-3 bg-body">
+        <i class="bi bi-wind display-5"></i>
+        <p class="mt-2 mb-0">Nothing here yet. Be the first to post!</p>
+      </div>
+    {% endfor %}
+
+    {% if page_obj.has_other_pages %}
+    <nav aria-label="Feed pages"><ul class="pagination justify-content-center">
+      <li class="page-item {% if not page_obj.has_previous %}disabled{% endif %}">
+        {% if page_obj.has_previous %}<a class="page-link" href="?page={{ page_obj.previous_page_number }}">Previous</a>{% else %}<span class="page-link">Previous</span>{% endif %}
+      </li>
+      {% for num in page_obj.paginator.page_range %}
+        <li class="page-item {% if num == page_obj.number %}active{% endif %}"><a class="page-link" href="?page={{ num }}">{{ num }}</a></li>
+      {% endfor %}
+      <li class="page-item {% if not page_obj.has_next %}disabled{% endif %}">
+        {% if page_obj.has_next %}<a class="page-link" href="?page={{ page_obj.next_page_number }}">Next</a>{% else %}<span class="page-link">Next</span>{% endif %}
+      </li>
+    </ul></nav>
+    {% endif %}
+  </div>
+
+  <div class="col-lg-4">
+    {% if suggestions %}
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h2 class="h6 text-body-secondary mb-3">Who to follow</h2>
+        {% for s in suggestions %}
+        <div class="d-flex align-items-center mb-3">
+          <a href="{{ s.get_absolute_url }}" class="text-decoration-none d-flex align-items-center">
+            {% if s.avatar %}<img src="{{ s.avatar.url }}" class="avatar me-2" alt="">{% else %}<span class="avatar avatar-placeholder me-2"><i class="bi bi-person-fill"></i></span>{% endif %}
+            <span>
+              <strong class="text-body d-block">@{{ s.username }}</strong>
+              <span class="text-body-secondary small">{{ s.n_followers }} follower{{ s.n_followers|pluralize }}</span>
+            </span>
+          </a>
+          <button class="btn btn-sm btn-outline-primary ms-auto follow-btn" data-url="{% url 'accounts:follow_toggle' s.username %}">Follow</button>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,48 @@
+{# A single post card. Expects `post`; uses annotated n_likes/n_comments when present. #}
+<div class="card shadow-sm mb-3">
+  <div class="card-body">
+    <div class="d-flex align-items-center mb-2">
+      <a href="{{ post.author.get_absolute_url }}" class="text-decoration-none d-flex align-items-center">
+        {% if post.author.avatar %}
+          <img src="{{ post.author.avatar.url }}" class="avatar me-2" alt="@{{ post.author.username }}">
+        {% else %}
+          <span class="avatar avatar-placeholder me-2"><i class="bi bi-person-fill"></i></span>
+        {% endif %}
+        <span>
+          <strong class="text-body">{{ post.author.get_full_name|default:post.author.username }}</strong>
+          <span class="text-body-secondary small">@{{ post.author.username }}</span>
+        </span>
+      </a>
+      <span class="ms-auto text-body-secondary small" title="{{ post.created_at }}">{{ post.created_at|timesince }} ago</span>
+      {% if user == post.author %}
+      <form method="post" action="{% url 'posts:delete' post.pk %}" class="ms-2" onsubmit="return confirm('Delete this post?');">
+        {% csrf_token %}
+        <button class="btn btn-link btn-sm text-danger p-0" title="Delete post"><i class="bi bi-trash"></i></button>
+      </form>
+      {% endif %}
+    </div>
+
+    <p class="mb-2" style="white-space: pre-line;">{{ post.body }}</p>
+    {% if post.image %}
+      <a href="{{ post.get_absolute_url }}">
+        <img src="{{ post.image.url }}" class="img-fluid rounded border mb-2" alt="Post image" loading="lazy" style="max-height: 420px;">
+      </a>
+    {% endif %}
+
+    <div class="d-flex gap-3 align-items-center">
+      {% if user.is_authenticated %}
+      <button class="btn btn-sm btn-link text-decoration-none p-0 like-btn" data-post-id="{{ post.pk }}" data-url="{% url 'posts:like' post.pk %}">
+        <i class="bi {% if post.user_liked %}bi-heart-fill text-danger{% else %}bi-heart{% endif %}"></i>
+        <span class="like-count">{{ post.n_likes|default:post.like_count }}</span>
+      </button>
+      {% else %}
+      <a href="{% url 'accounts:login' %}?next={{ request.path }}" class="btn btn-sm btn-link text-decoration-none p-0">
+        <i class="bi bi-heart"></i> {{ post.n_likes|default:post.like_count }}
+      </a>
+      {% endif %}
+      <a href="{{ post.get_absolute_url }}" class="btn btn-sm btn-link text-decoration-none p-0">
+        <i class="bi bi-chat"></i> {{ post.n_comments|default:post.comment_count }}
+      </a>
+    </div>
+  </div>
+</div>

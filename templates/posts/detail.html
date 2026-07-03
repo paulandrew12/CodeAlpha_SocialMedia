@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Post by @{{ post.author.username }} · ConnectHub{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    {% include "posts/_post_card.html" %}
+
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h2 class="h6 text-body-secondary mb-3">Comments ({{ comments|length }})</h2>
+
+        {% if user.is_authenticated %}
+        <form method="post" action="{% url 'posts:comment' post.pk %}" class="d-flex gap-2 mb-4" id="commentForm">
+          {% csrf_token %}
+          {{ comment_form.body }}
+          <button type="submit" class="btn btn-primary flex-shrink-0">Reply</button>
+        </form>
+        {% else %}
+        <p class="small text-body-secondary"><a href="{% url 'accounts:login' %}?next={{ request.path }}">Log in</a> to join the conversation.</p>
+        {% endif %}
+
+        <div id="commentList">
+          {% for comment in comments %}
+          <div class="d-flex mb-3">
+            {% if comment.author.avatar %}
+              <img src="{{ comment.author.avatar.url }}" class="avatar avatar-sm me-2" alt="">
+            {% else %}
+              <span class="avatar avatar-sm avatar-placeholder me-2"><i class="bi bi-person-fill"></i></span>
+            {% endif %}
+            <div class="bg-body-tertiary rounded-3 px-3 py-2 flex-grow-1">
+              <a href="{{ comment.author.get_absolute_url }}" class="fw-semibold text-decoration-none text-body">@{{ comment.author.username }}</a>
+              <span class="text-body-secondary small ms-1">{{ comment.created_at|timesince }} ago</span>
+              <div>{{ comment.body }}</div>
+            </div>
+          </div>
+          {% empty %}
+          <p class="text-body-secondary mb-0" id="noComments">No comments yet — start the conversation.</p>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}@{{ profile_user.username }} · ConnectHub{% endblock %}
+{% block content %}
+<div class="card shadow-sm mb-4">
+  <div class="card-body">
+    <div class="d-flex flex-wrap align-items-center gap-3">
+      {% if profile_user.avatar %}
+        <img src="{{ profile_user.avatar.url }}" class="avatar avatar-lg" alt="@{{ profile_user.username }}">
+      {% else %}
+        <span class="avatar avatar-lg avatar-placeholder"><i class="bi bi-person-fill fs-2"></i></span>
+      {% endif %}
+      <div class="flex-grow-1">
+        <h1 class="h4 mb-0">{{ profile_user.get_full_name|default:profile_user.username }}</h1>
+        <div class="text-body-secondary">@{{ profile_user.username }}</div>
+        {% if profile_user.bio %}<p class="mb-1 mt-2">{{ profile_user.bio }}</p>{% endif %}
+        <div class="small text-body-secondary">
+          {% if profile_user.location %}<span class="me-3"><i class="bi bi-geo-alt"></i> {{ profile_user.location }}</span>{% endif %}
+          {% if profile_user.website %}<a href="{{ profile_user.website }}" target="_blank" rel="noopener" class="me-3"><i class="bi bi-link-45deg"></i> Website</a>{% endif %}
+          <span><i class="bi bi-calendar3"></i> Joined {{ profile_user.date_joined|date:"M Y" }}</span>
+        </div>
+      </div>
+      <div class="text-center">
+        {% if user == profile_user %}
+          <a href="{% url 'accounts:edit_profile' %}" class="btn btn-outline-secondary"><i class="bi bi-pencil"></i> Edit profile</a>
+        {% elif user.is_authenticated %}
+          <form method="post" action="{% url 'accounts:follow_toggle' profile_user.username %}">
+            {% csrf_token %}
+            <button type="submit" class="btn {% if is_following %}btn-outline-secondary{% else %}btn-primary{% endif %}" id="profileFollowBtn">
+              {% if is_following %}<i class="bi bi-person-check"></i> Following{% else %}<i class="bi bi-person-plus"></i> Follow{% endif %}
+            </button>
+          </form>
+        {% else %}
+          <a href="{% url 'accounts:login' %}?next={{ request.path }}" class="btn btn-primary"><i class="bi bi-person-plus"></i> Follow</a>
+        {% endif %}
+      </div>
+    </div>
+    <hr>
+    <div class="d-flex gap-4">
+      <span><strong>{{ page_obj.paginator.count }}</strong> <span class="text-body-secondary">posts</span></span>
+      <a href="{% url 'accounts:followers' profile_user.username %}" class="text-decoration-none text-body">
+        <strong id="followersCount">{{ profile_user.followers_count }}</strong> <span class="text-body-secondary">followers</span>
+      </a>
+      <a href="{% url 'accounts:following' profile_user.username %}" class="text-decoration-none text-body">
+        <strong>{{ profile_user.following_count }}</strong> <span class="text-body-secondary">following</span>
+      </a>
+    </div>
+  </div>
+</div>
+
+{% for post in posts %}
+  {% include "posts/_post_card.html" %}
+{% empty %}
+  <div class="text-center text-body-secondary py-5 border rounded-3 bg-body">
+    <i class="bi bi-journal display-5"></i>
+    <p class="mt-2 mb-0">@{{ profile_user.username }} hasn't posted yet.</p>
+  </div>
+{% endfor %}
+
+{% if page_obj.has_other_pages %}
+<nav aria-label="Profile pages"><ul class="pagination justify-content-center">
+  <li class="page-item {% if not page_obj.has_previous %}disabled{% endif %}">
+    {% if page_obj.has_previous %}<a class="page-link" href="?page={{ page_obj.previous_page_number }}">Previous</a>{% else %}<span class="page-link">Previous</span>{% endif %}
+  </li>
+  {% for num in page_obj.paginator.page_range %}
+    <li class="page-item {% if num == page_obj.number %}active{% endif %}"><a class="page-link" href="?page={{ num }}">{{ num }}</a></li>
+  {% endfor %}
+  <li class="page-item {% if not page_obj.has_next %}disabled{% endif %}">
+    {% if page_obj.has_next %}<a class="page-link" href="?page={{ page_obj.next_page_number }}">Next</a>{% else %}<span class="page-link">Next</span>{% endif %}
+  </li>
+</ul></nav>
+{% endif %}
+{% endblock %}
